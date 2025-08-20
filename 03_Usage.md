@@ -1,4 +1,4 @@
-The goal of this section is not to describe every available command (to this end, see [Commands & Cheatsheet](CommandsAndCheatsheet)), but to present and explain a typical exploitation scenario of a writable GPO using `GroupPolicyBackdoor`.
+The goal of this section is not to describe every available command (to this end, see [06_Commands and Cheatsheet](<06_Commands and Cheatsheet>)), but to present and explain a typical exploitation scenario of a writable GPO using `GroupPolicyBackdoor`.
 
 ## (Optional) 1. Backuping the target GPO
 
@@ -9,7 +9,7 @@ $ python3 gpb.py restore backup -d 'corp.com' -o './my_backups' --dc ad01-dc.cor
 
 ## 2. Injecting malicious configuration(s) & state folders
 
-The `gpo > inject` command allows to inject one or several configuration(s) into the target GPO. The configurations to inject are described by INI files constituted of 3 sections (generic options, options related to the injected configuration, and target filters). Examples are provided in the `modules_templates` folder of the repository, and a full description of the expected format and available options is provided in [Modules configurations](ModulesConfigurations).
+The `gpo > inject` command allows to inject one or several configuration(s) into the target GPO. The configurations to inject are described by INI files constituted of 3 sections (generic options, options related to the injected configuration, and target filters). Examples are provided in the `modules_templates` folder of the repository, and a full description of the expected format and available options is provided in [05_Modules configurations](<05_Modules Configurations>).
 
 For instance, the following command injects two configurations into the target GPO.
 ```bash
