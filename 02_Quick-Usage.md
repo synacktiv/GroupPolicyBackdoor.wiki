@@ -31,4 +31,4 @@ Once you are finished (e.g. your Immediate Task was executed by the target), you
 $ python3 gpb.py gpo clean --domain 'corp.com' --dc 'ad01-dc.corp.com' -k --state-folder 'state_folders/2025_07_15_075047'
 ```
 \
-For more complex exploitation scenarios and more details regarding the commands available to you, we encourage you to refer to the [Usage](03_Usage) section. For more information regarding modules, available configurations for each of them, and filters options, see the [Modules](04_Modules) and [Modules configurations](<05_Modules Configurations>) sections.
+For more complex exploitation scenarios and more details regarding the commands available to you, we encourage you to refer to the [03_Usage](03_Usage) section. For more information regarding modules, available configurations for each of them, and filters options, see the [04_Modules](04_Modules) and [05_Modules configurations](<05_Modules Configurations>) sections.
