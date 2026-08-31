@@ -49,17 +49,18 @@ If this option is used, you should provide a domain user in the `DOMAIN\username
 This option works best with tasks of type 'scheduled'. For 'immediate' tasks, impersonating a user will only work if the impersonated user has an active session on the machine when the GPO is applied for the first time since task injection. \
   **Default value**: None (use **NT AUTHORITY\SYSTEM**)
 
-- *[OPTIONAL]* **`repeat_every`**: The interval at which the task will be executed. You can either specify:
+- *[OPTIONAL]* **`repeat_every`**: The event(s) that triggers the task. You can specify:
     - A **number in minutes**, task will be executed every X minutes (between 1, every minute, and 43200, every 30 days)
     - The string "**logon**", task will be executed at each logon for any user
     - The string "**startup**", task will be executed at each system startup
     - The string "**unlock**", task will be executed at each session unlock for any user \
+**Note that you can specify multiple triggers with a comma-separated list (e.g. `repeat_every = logon,unlock,60`**).\
 **Default value**: 60 (the task executes every hour)
 
-- *[OPTIONAL]* **`start_from`**: The date from which the Scheduled Task will begin to be executed. Use the ISO 8601 format. \
+- *[OPTIONAL]* **`start_from`**: The date from which the Scheduled Task will begin to be executed. Use the ISO 8601 format (applies to all triggers). \
   **Default value**: 30 days before current UTC date.
 
-- *[OPTIONAL]* **`expiration_date`**: The date after which the Scheduled Task will be removed by the task scheduler on targets. Use the ISO 8601 format. \
+- *[OPTIONAL]* **`expiration_date`**: The date after which the Scheduled Task will be removed by the task scheduler on targets. Use the ISO 8601 format (applies to all triggers). \
   **Default value**: None (no expiration)
 
 - *[OPTIONAL]* **`task_name`**: The name of the Scheduled Task, displayed in GPMC and Task Scheduler \
