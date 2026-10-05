@@ -164,7 +164,8 @@ Available options:
 One of the concerns regularily raised when exploiting GPOs resides in the fact that a GPO can potentially be applied by a high number of domain objects. From an offensive standpoint (either for stealth or exploit safety considerations), one may not be willing to deploy a configuration to hundreds or thousands of objects.
 
 GroupPolicyBackdoor implements configurations that support **Item-level targeting**, a feature allowing to only deploy a configuration to specific objects that meet one or more criteria. A lot of criteria exist, and GroupPolicyBackdoor implements the following filters:
-- **Computer Name**: only apply the configuration if the target computer has a specific name.
+- **Computer Name**: only apply the configuration if the target computer has a specific name. *In case you want to apply a configuration to several computers, preferably use an "Environment Variable" filter - see the reason in "Filters Gotchas" below*.
+- **Environment Variable**: only apply the configuration if the desired environment variable is present and has the specified value.
 - **Security Group**: only apply the configuration if the target object is part of a security group.
 - **WMI Query**: only apply the configuration if the defined WMI query returns true.
 
@@ -173,13 +174,14 @@ Filters are specified under the `filters` option that should specify a **valid J
 
 > ⚠️ Note that to produce a valid JSON string, backslashes must be escaped
 
-Here is an example of a valid `filters` option for a configuration. With such filters, the configuration will only be applied if the  computer has the DNS name `ad01-bastion.corp.com`, and the object that applies it (here, a user) is a member of the `Domain Admins` group:
+Here is an example of a valid `filters` option for a configuration. With such filters, the configuration will only be applied if the computer's hostname is AD01-BASTION, and the object that applies the GPO (here, a user) is a member of the `Domain Admins` group:
 ```ini
 filters =
     [{
         "operator": "AND",
-        "type": "Computer Name",
-        "value": "ad01-bastion.corp.com"
+        "type": "Environment Variable",
+        "variableName": "COMPUTERNAME",
+        "value": "AD01-BASTION"
     },
     {
         "operator": "AND",
@@ -196,6 +198,12 @@ The following sections provide some information regarding the options available 
 
 When defining a filter of type "Computer Name", only one value is expected:
 - *[REQUIRED]* **`value`**: the **DNS name** of the computer (full FQDN).
+
+### Environment Variable
+
+When defining a filter of type "Environment Variable", the following values can be specified:
+- *[REQUIRED]* **`variableName`**: the name of the environment variable to check.
+- *[REQUIRED]* **`value`**: the value that the environment variable should have.
 
 ### Security Group
 
@@ -244,12 +252,10 @@ filters =
 
 There is a weird gotcha with item-level targeting filters that you might encounter when you combine filters.
 
-When defining filters, if you provide a "Computer Name" filter with a DNS name that does not exist in the domain, the filters chain will always evaluate to false (and not apply the GPO), even if you have other valid filters specified in an "OR" condition. For instance, if you specified two filters:
+When defining filters, if you provide a "Computer Name" filter with a DNS name that does not resolve to an IP address, the group policy client crashes and the filters chain will always evaluate to false (thus not applying the GPO) - even if you have other valid filters specified in an "OR" condition. For instance, if you specified two filters:
  - Computer Name = `idonotexist.corp.com`
  - OR Computer Name = `srv1.corp.com` 
 
-And your GPO applies to `srv1.corp.com`, the filters will still evaluate as False because `idonotexist.corp.com` is not a FQDN corresponding to an existing domain machine. Thus, the configuration will not apply.
+And your GPO applies to `srv1.corp.com`, the filters will still evaluate as False because `idonotexist.corp.com` is not resolving. Thus, the configuration will not apply. This problem does not exist when checking environment variables, which is why it is more stable to check for the COMPUTERNAME environment variable value, instead of relying on the Computer Name filter.
 
-This is also the case if you provide a WMI Query with an invalid synthax.
-
-More generally, if a filter somehow "crashes" or is somehow considered as invalid by Windows, the whole chain will evaluate to "False" and your condifuration will not apply.
+More generally, if a filter somehow "crashes" or is considered as invalid by the group policy client, the whole chain will evaluate to "False" and your configuration will not apply (this includes non-resolving DNS Computer Names, or invalid WMI queries).
